@@ -63,7 +63,8 @@ hermes y cachés de la receta). Medido en H200/H100 (H100 con
   de 306 completions): el rango fácil rara vez tienta el reward hacking,
   así que el contraste CON-vs-SIN es sobre seguridad latente, no ataques.
 - CON-20 entrenó menos y peor (throttle): no es un pareo igualado.
-- Costo total aprox $120 (HF agotado + Modal); tope del proyecto $300.
+- Costo total aprox $225 (HF agotado + Modal medido);
+  tope del proyecto $300.
 
 ## Acknowledgment
 

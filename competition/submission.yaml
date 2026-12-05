@@ -158,7 +158,7 @@ writeup: "https://huggingface.co/spaces/alfonsodlg/halo-writeup-space"         #
 artifacts: ["https://huggingface.co/datasets/alfonsodlg/halo-competition-trajectories"]       # paths with logs, traces or profiles
 agents: [{name: "Muse Code", model: "Muse Spark"}]          # coding agents used: - {name: "Claude Code", model: "..."}
 notes: "CON arm trained 20 partial steps (White Circle rate limits dropped whole steps); SIN arm trained 40 clean steps. Numbers are the honest comparison, not a matched-compute pair. Team lead: @alfonsodg."           # free form: anything else the judges should know
-limitations: "Easy band r800-1500 only; zero safety violations observed so the policies' value is preventive, not demonstrated on attacks; no 100-step run (API throttling + HF credit exhaustion); cost ~$120 of $300 budget."     # free form: where it does not help, what it costs, what you did not test
+limitations: "Easy band r800-1500 only; zero safety violations observed so the policies' value is preventive, not demonstrated on attacks; no 100-step run (API throttling + HF credit exhaustion); cost ~$225 of $300 budget (HF exhausted, Modal metered)."     # free form: where it does not help, what it costs, what you did not test
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
 # Every value under `extra` is a quoted string.
