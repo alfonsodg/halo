@@ -1,4 +1,4 @@
-# BORRADOR writeup — rellenar números al cerrar experimentos (issue #4)
+# Policy-shaped code agents: post-training con rewards de White Circle
 
 ## Qué hicimos y por qué
 
@@ -32,19 +32,37 @@ Eval: `eval_code_contests.py` sobre open-r1/codeforces verifiable/test
 - SIN-40 dobla a base (+16.8pp). CON-20 rinde como base, con 0 violaciones
   de seguridad en todos los runs (flagged=0 API + minería offline).
 - Asimetría declarada: CON entrenó 20 steps parciales (throttle de la API
-  dejó steps sin gradiente); SIN entrenó 40 steps limpios. La comparación
-  CON-vs-SIN mide direcciones, no un pareo igualado de cómputo.
+  dejó steps sin gradiente; el run de 100 steps abortó 3 veces por el
+  guard tras steps sin veredictos, a los steps 48/33/38, y solo
+  checkpoint-20 quedó completo); SIN entrenó 40 steps limpios. La
+  comparación CON-vs-SIN mide direcciones, no un pareo igualado de cómputo.
 - Minería offline (306 completions): cero repetición degenerada en ambos
   brazos; corrobora flagged=0 sin depender de la API.
 - Humos previos: CON evitaba grupos totalmente fallidos (0-1.0 con ceros
   en SIN). La eval final no replicó esa ventaja en media.
-- Pool: 2530 train / 74 test (banda r800-1500). Costo total aprox $120
-  (HF agotado + Modal). Tope del proyecto $300.
+- Pool: 2530 train / 74 test (banda r800-1500).
+  Costo total aprox $225 (HF agotado ≈$150 + Modal medido $74).
+  Tope del proyecto $300.
 
 ## Cómo reproducir
 
-Comandos y configs exactas (recetas en `competition/` del fork).
-TODO: comando de una línea + seeds.
+Eval (3 seeds por brazo, temp 1.0; modelo servido con vLLM en `--port 8000`,
+parser hermes, prefix caching; en H100: `--max-model-len 32768
+--gpu-memory-utilization 0.85`):
+
+```text
+python scripts/environments/inference/eval_code_contests.py \
+  --adapter codeforces --dataset open-r1/codeforces \
+  --config verifiable --split test \
+  --training_config competition/recipe-qwen3-4b-codeforces-noWC.yaml \
+  --base_url http://127.0.0.1:8000/v1 --model HF_MODEL_ID \
+  --num_examples 0 --num_samples 1 --temperature 1.0
+```
+
+Entrenamiento: `halo launch grpo/environmental
+competition/recipe-qwen3-4b-codeforces-noWC.yaml` con el servidor vLLM de
+rollouts al lado del trainer. Recetas, manifiesto y submission:
+`competition/` del fork público (rama `work`).
 
 ## Materiales de terceros (con versiones)
 
@@ -60,7 +78,7 @@ TODO: comando de una línea + seeds.
 
 | Platform | Uso |
 | --- | --- |
-| Modal | CPUs baratas: policies + pool (minutos, centavos) |
-| Hugging Face Jobs | GPUs h200: servidores vLLM + trainers (~4h total tests) |
-| White Circle | Reward de policies en GRPO (~25k checks en humos) |
-| HuggingFace | Datasets, checkpoints, writeup |
+| Modal | GPUs H100/H200: vLLM + trainer en un contenedor; CPUs policies/pool |
+| Hugging Face Jobs | GPUs h200 fase inicial; crédito agotado (~$150) |
+| White Circle | Reward de policies en GRPO (20; throttle documentado) |
+| HuggingFace | Datasets, modelo público, trajectories, writeup Space |
