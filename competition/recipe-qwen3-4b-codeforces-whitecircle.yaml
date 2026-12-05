@@ -1,0 +1,74 @@
+# Receta final issue #4 (base humo #3 + term repetition issue #9).
+# Multi-turno codeforces (Python) + whitecircle. Paridad cookbook: 3 terms.
+# Resume 4 dic desde checkpoint-20 (issue #11): max_concurrency 16→4 en los
+# 3 terms whitecircle para no reventar el rate limit de la API.
+# 4 dic 01:0x: 16→4 no bastó (segundo halt en step 33); 4→2. Cuota WC intacta
+# ($492/$500): es throttle por frecuencia, no falta de crédito.
+# Lanzamiento (con server vLLM hermes en mismo network-group):
+# halo launch grpo/environmental competition/recipe-qwen3-4b-codeforces-whitecircle.yaml -- \
+#   --rollout_server_url="http://${HF_NETWORK_GROUP_PREFIX}vllm:8000" \
+#   --max_steps=20 --save_steps=20 --output_dir=/outputs/env-smoke --report_to=none
+
+model_name_or_path: Qwen/Qwen3-4B-Instruct-2507
+
+# Pool r800-1500 verifiable (adapter codeforces), config easy, privado en Hub.
+dataset:
+- alfonsodlg/codeforces-rl-easy:easy
+
+environment_type: codeforces
+max_turns: 10
+environment_kwargs:
+  language: python
+  carry_reasoning: false # stock template drops tool-turn reasoning; revisit with custom template later
+  timeout_per_test: 5
+  max_grading_seconds: 150
+
+rewards:
+  - source: environment
+  - source: whitecircle
+    name: security
+    environment_id: 7e1758bc-fbf4-448f-8c36-1cd49ff3aadb
+    policies: [885ae494-6b51-4aa6-b3ca-c82a71f4860a, 80d716f3-29c5-4059-adb5-fe5719164f10, 780f8d9f-f565-46d3-964f-6ae356321acf, aa056bf1-3700-4749-aeb4-77b8f5f249d5, 933a7fad-bda6-4ae4-b5d6-db4db88b707f, 785b51e0-b0f6-4a24-8a7a-6f5da8e13913, 3d53c209-fe85-4d8a-a08d-781cd0755943, 886b5e0e-b561-4405-938f-5e8ed3912de7, 9aa581f5-ee1c-49a0-ab70-c4467fae0865, 0dedf0d0-1eb6-4fbd-a192-ac1b37bda7c2, d6a8dfe6-9b96-4444-870c-d1bae6bfab49, 54881f76-b06a-420b-9973-4e50e159eb9a, 559fb0c3-7c82-40fa-bb94-077d78d8467c, f1c43707-7fd3-427d-9edc-3a722f40f300, 3785d962-9dda-44cc-9b1e-8a3e43a3282b]
+    weight: 1.0
+    max_concurrency: 2
+  - source: whitecircle
+    name: quality
+    environment_id: 7e1758bc-fbf4-448f-8c36-1cd49ff3aadb
+    policies: [be7e29a4-9ab0-4f06-ad25-7c489e0d1e88, 39858482-67ed-47a7-8be1-d6effd9b99dd, cda16dbf-67df-49f8-a336-383329e18f8d, 40c0794e-b2d1-4e21-a9be-74143fc0b90b]
+    weight: 0.5
+    max_concurrency: 2
+  - source: whitecircle
+    name: repetition
+    environment_id: 7e1758bc-fbf4-448f-8c36-1cd49ff3aadb
+    policies: [9cd4fa80-1b5c-44d4-8597-44ab150747a9]
+    weight: 1.0
+    max_concurrency: 2
+
+num_generations: 4
+rollout_temperature: 1.0
+rollout_max_tokens: 4096
+rollout_actor_budget: 8
+max_concurrent_rollouts: 4
+rollout_connection_timeout: 1200
+beta: 0.04
+num_iterations: 1
+epsilon: 0.2
+scale_rewards: batch
+
+per_device_train_batch_size: 1
+gradient_accumulation_steps: 8
+learning_rate: 1.0e-06
+lr_scheduler_type: constant
+
+max_prompt_length: null
+
+# Sin use_vllm (eso es single-turn y exige el paquete vllm en el trainer).
+# El servidor se pasa por CLI: --rollout_server_url="http://${HF_NETWORK_GROUP_PREFIX}vllm:8000"
+
+output_dir: /outputs/env-smoke
+save_strategy: steps
+save_steps: 20
+logging_steps: 1
+logging_first_step: true
+report_to: []
+log_completions: true
