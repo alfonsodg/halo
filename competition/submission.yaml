@@ -121,7 +121,7 @@ finetune:
 # much, and why. A platform you don't disclose there can't count toward its partner's track.
 partner:
   used: "White Circle ($500 credits): 20 policies (15 security, 4 quality, 1 repetition) as GRPO reward terms for the CON arm on our codeforces pool. Modal ($200 credits): all GPU compute — vLLM rollout servers plus GRPO trainers on H200/H100, plus CPU jobs for policy setup and pool build."          # which partner platforms you used, and for what
-  url: "TODO-writeup-url"           # where to look at what you built, for example a demo
+  url: "https://alfonsodlg-halo-writeup.hf.space"           # where to look at what you built, for example a demo
   video: ""
 
 # ------------------------------------------------------------------------------------------------------------
@@ -150,7 +150,7 @@ final_review: false
 #      for example trajectories.tar.gz.
 trajectories: ["https://huggingface.co/datasets/alfonsodlg/halo-competition-trajectories"]
 builds_on: ["open-r1/codeforces"]       # anyone else's published work you reused. You only get credit for what you add on top.
-writeup: "TODO-writeup-url"         # address of your writeup on your HuggingFace Space or on Lovable, open to anyone
+writeup: "https://alfonsodlg-halo-writeup.hf.space"         # address of your writeup on your HuggingFace Space or on Lovable, open to anyone
                     # without signing in. Required with final_review: true. Keep it online until results
                     # are out. Cover: what you did and why, method, results, how to
                     # reproduce, third-party materials, your team lead (Team lead: @your-github-handle), and
