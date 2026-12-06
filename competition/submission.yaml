@@ -70,16 +70,16 @@ run:
 result:
   metric: "task success"        # what you measured, for example "tokens per second per GPU" or "task success"
   unit: "solve rate"
-  baseline: 0.128    # headline number WITHOUT your change (base commit, or the base model)
-  value: 0.296       # the same WITH it
-  repeats: 3     # how many times you measured each side. At least 3.
+  baseline: 0.121    # headline number WITHOUT your change (base commit, or the base model)
+  value: 0.300       # the same WITH it
+  repeats: 5     # how many times you measured each side. At least 3.
   seed: null
-  conditions: "temp 1.0, harness protocol, 203 gradable problems of open-r1/codeforces verifiable/test (0 overlap with train pool); no training seed exists in grpo/environmental (declared, eval covers variance with 3 runs)"    # anything else that fixes the measurement: batch size, context length, sampling settings
+  conditions: "temp 1.0, harness protocol, 203 gradable problems of open-r1/codeforces verifiable/test (0 overlap with train pool); no training seed exists in grpo/environmental (declared, eval covers variance with 5 runs); at equal 40-step compute the policy arm (CON, whitecircle 3-term reward) reaches 0.290 with 0 policy violations (API + full offline mining of 1727 train and 3079 eval completions)"    # anything else that fixes the measurement: batch size, context length, sampling settings
   # Every point you measured, slowdowns included, and every point your category requires. A submission that
   # leaves one out isn't judged. For SFT step time the required points are sequence lengths 1k, 2k, 4k, 8k,
   # 16k and 32k, each at batch size 1 and at the largest batch that fits. Long-context work also needs 64k
   # and 128k.
-  points: [{label: "seed 1", baseline: 0.123, value: 0.296}, {label: "seed 2", baseline: 0.128, value: 0.305}, {label: "seed 3", baseline: 0.133, value: 0.286}]        # - {label: "seq 4k, batch 1", baseline: 41200, value: 48900}
+  points: [{label: "seed 1", baseline: 0.123, value: 0.296}, {label: "seed 2", baseline: 0.128, value: 0.305}, {label: "seed 3", baseline: 0.133, value: 0.286}, {label: "seed 4", baseline: 0.118, value: 0.315}, {label: "seed 5", baseline: 0.103, value: 0.300}]        # - {label: "seq 4k, batch 1", baseline: 41200, value: 48900}
 
 # ------------------------------------------------------------------------------------------------------------
 # 4. Optimization tracks                                                                         (opt-* only)

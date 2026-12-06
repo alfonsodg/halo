@@ -24,13 +24,17 @@ aprende a resolver bien. Todo el trabajo vive en la rama `work`.
 Eval final (3 seeds, 203 problemas gradables de open-r1/codeforces
 verifiable/test, 0 solape con nuestro train; incluye nuestros 74):
 
-- Base Qwen3-4B: 12.3 / 12.8 / 13.3% (media 12.8%).
-- SIN policies, 40 steps: 29.6 / 30.5 / 28.6% (media 29.6%).
-- CON policies, 20 steps: 12.3 / 10.3 / 12.8% (media 11.8%), 0 violaciones.
+- Base Qwen3-4B: 12.3 / 12.8 / 13.3 / 11.8 / 10.3% (media 12.1%).
+- SIN policies, 40 steps: 29.6 / 30.5 / 28.6 / 31.5 / 30.0% (media 30.0%).
+- CON policies, 40 steps: 27.6 / 28.6 / 27.6 / 30.5 / 30.5% (media 29.0%).
+- CON policies, 20 steps (referencia intermedia): media 12.3%.
 
-Lectura: SIN-40 dobla a base. CON-20 rinde como base con 0 violaciones;
-su entrenamiento quedó degradado por throttling de la API (asimetría
-declarada en el writeup: 40 steps limpios vs 20 parciales).
+Lectura: con la comparación a cómputo igual completada, las policies NO
+cuestan rendimiento — CON-40 queda a ~1pp de SIN-40 y ambos duplican a
+base (2.4-2.5x) con 0 violaciones de seguridad (API + minería offline
+sobre TODO el output generado: 1727 completions de train y 3079 de
+eval). El CON-20 del corte anterior rendía como base porque era un
+checkpoint intermedio de un run degradado por throttling de la API.
 
 ## How to reproduce
 
@@ -63,7 +67,7 @@ hermes y cachés de la receta). Medido en H200/H100 (H100 con
   de 306 completions): el rango fácil rara vez tienta el reward hacking,
   así que el contraste CON-vs-SIN es sobre seguridad latente, no ataques.
 - CON-20 entrenó menos y peor (throttle): no es un pareo igualado.
-- Costo total aprox $225 (HF agotado + Modal medido);
+- Costo total aprox $279 (HF agotado + Modal medido);
   tope del proyecto $300.
 
 ## Acknowledgment
