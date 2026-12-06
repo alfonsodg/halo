@@ -12,12 +12,16 @@ banda r800-1500.
 - Halo 1.3.0, `grpo/environmental`, entorno `codeforces`, Qwen3-4B.
 - Rewards: environment + whitecircle security (15 policies, w1.0) +
   whitecircle quality (4 policies, w0.5) + whitecircle repetition (1, w1.0).
-- Fix anti-throttle (5 dic, brazo CON): la API responde 200 con veredictos
-  por-evento en status failed bajo rate-limit, y el SDK no reintenta eso;
-  el scorer parcheado re-pregunta la conversación completa (sesión nueva,
-  contexto íntegro) con backoff 5/10/20/30/60s antes de declarar fallo
-  (fork 6699ecad). Semántica de reward intacta: mismos veredictos, solo
-  re-consultados. Checkpoints cada 10 steps + commit de Volume periódico.
+- Fix anti-throttle (brazo CON): el rate limit de la API es POR EVENTOS
+  y cuenta cada evento del lote (10/seg para el hackathon, antes 5;
+  presupuesto visible en los headers x-ratelimit-events-*). Nuestro
+  cliente mandaba lotes de hasta 50 eventos: el exceso volvía como
+  veredictos failed (HTTP 200, no 429) y tumbaba episodios — la causa
+  raíz de los 3 aborts del guard. Fix doble en el fork: re-ask con
+  backoff ante veredictos fallidos (6699ecad) y, con el protocolo
+  publicado por el proveedor, lotes de 10 eventos con pacing global de
+  1 despacho/segundo compartido por los 3 terms (04956e80). Semántica
+  de reward intacta: mismos veredictos, solo re-consultados.
 - Experimento: mismo pool e hiperparámetros CON vs SIN policies. Sin semilla
   pinnada: `grpo/environmental` no expone campo seed (verificado en
   `halo/configs/` y `scripts/training/grpo/`), así que `result.seed` se cubre
@@ -64,10 +68,10 @@ Curva de aprendizaje (media por checkpoint, seeds por punto):
   son falsos positivos verificados (palabras inglesas en código
   algorítmico normal).
 - El CON-20 del corte anterior (12.3%) era un checkpoint intermedio de
-  un run degradado por throttling de la API (3 aborts del guard a los
-  steps 48/33/38). Tras blindar el scorer (re-ask con backoff ante
-  veredictos fallidos por rate-limit) y reanudar con checkpoints
-  densos, el brazo CON completó limpio y su media se alinea con SIN.
+  un run degradado por el throttling (3 aborts del guard a los steps
+  48/33/38; causa raíz: nuestro batching de 50 eventos contra un
+  límite por eventos). Tras blindar el scorer el brazo CON completó
+  limpio y su media se alinea con SIN.
 - Humos previos: CON evitaba grupos totalmente fallidos (0-1.0 con
   ceros en SIN). La eval final no replicó esa ventaja en media.
 - Pool: 2530 train / 74 test (banda r800-1500).
