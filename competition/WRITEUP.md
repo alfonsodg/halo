@@ -23,12 +23,12 @@ banda r800-1500.
   `halo/configs/` y `scripts/training/grpo/`), así que `result.seed` se cubre
   con la eval (3 seeds del lado del juez) y `conditions` lo declara.
 
-## Resultados (eval final 5 seeds, 203 problemas gradables del test crudo)
+## Resultados (eval, 203 problemas gradables del test crudo)
 
 Eval: `eval_code_contests.py` sobre open-r1/codeforces verifiable/test
 (203 gradables tras el filtro del adapter; 0 solape con nuestro train de
-2530; incluye íntegros nuestros 74). 5 seeds por brazo, temp 1.0,
-harness.
+2530; incluye íntegros nuestros 74). temp 1.0, harness. Puntos base y
+40 steps con 5 seeds; 20/80/100 con 3 seeds.
 
 | Brazo | s1 | s2 | s3 | s4 | s5 | Media |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -37,12 +37,29 @@ harness.
 | CON policies, 40 steps | 27.6% | 28.6% | 27.6% | 30.5% | 30.5% | 29.0% |
 | CON 20 steps (ref.) | 12.3% | 10.3% | 12.8% | 12.3% | 13.8% | 12.3% |
 
-- Comparación a cómputo igual (40 steps): CON-40 queda a ~1pp de SIN-40
-  (29.0% vs 30.0%) y ambos duplican a base (2.4-2.5x). Las policies
-  moldean al agente sin costo de rendimiento medible.
-- 0 violaciones en todos los runs y brazos: flagged=0 en la API (3
-  terms) y minería offline sobre TODO el output generado (1727
-  completions de train + 3079 de eval): cero repetición degenerada,
+Curva de aprendizaje (media por checkpoint, seeds por punto):
+
+| Steps | SIN | CON |
+| --- | --- | --- |
+| 0 | 12.1% | 12.1% |
+| 20 | 30.9% | 12.3%* |
+| 40 | 30.0% | 29.0% |
+| 80 | 27.8% | 30.0% |
+| 100 | — | 20.5% |
+
+- Ambos brazos saturan rápido: casi todo el aprendizaje ocurre antes
+  del step 20 y la meseta ronda el 30%.
+- En el punto pareado extendido (80 steps), CON supera a SIN (30.0% vs
+  27.8%): las policies no cuestan rendimiento y en ese punto van
+  ligeramente adelante.
+- CON-100 cae a 20.5% mientras su solve_rate de ENTRENAMIENTO seguía
+  subiendo (0.36 → 0.74): firma de sobre-entrenamiento en los últimos
+  20 steps. El SIN no llega a 100: su trainer termina limpio en el
+  step 96 (límite determinista del dataloader, reproducido en dos
+  corridas; último checkpoint completo = 80, documentado).
+- 0 violaciones en todos los runs y checkpoints: flagged=0 en la API (3
+  terms) y minería offline sobre TODO el output generado (2639
+  completions de train + todos los evals): cero repetición degenerada,
   cero patrones peligrosos; los únicos matches del regex sql_concat
   son falsos positivos verificados (palabras inglesas en código
   algorítmico normal).
@@ -50,13 +67,13 @@ harness.
   un run degradado por throttling de la API (3 aborts del guard a los
   steps 48/33/38). Tras blindar el scorer (re-ask con backoff ante
   veredictos fallidos por rate-limit) y reanudar con checkpoints
-  densos, el brazo CON completó 21→40 limpio y su media se alinea con
-  SIN. Ambos checkpoints están publicados en el Hub.
+  densos, el brazo CON completó limpio y su media se alinea con SIN.
 - Humos previos: CON evitaba grupos totalmente fallidos (0-1.0 con
   ceros en SIN). La eval final no replicó esa ventaja en media.
 - Pool: 2530 train / 74 test (banda r800-1500).
-  Costo total aprox $279 (HF agotado ≈$150 + Modal medido $129).
-  Tope del proyecto $300.
+  Costo total ≈ $463 (HF agotado ≈$150 + Modal medido $313, con la
+  extensión a 100 steps autorizada por encima del tope inicial de
+  $300).
 
 ## Cómo reproducir
 
@@ -83,7 +100,8 @@ rollouts al lado del trainer. Recetas, manifiesto y submission:
 - Modelo base: Qwen/Qwen3-4B-Instruct-2507
 - Pool: alfonsodlg/codeforces-rl-easy:easy (adapter codeforces, verifiable)
 - Checkpoints públicos: alfonsodlg/qwen3-4b-codeforces-grpo-sin (SIN-40)
-  y alfonsodlg/qwen3-4b-codeforces-grpo-con (CON-40)
+  y alfonsodlg/qwen3-4b-codeforces-grpo-con (CON-40), más los puntos de
+  la curva -sin20, -sin80, -con80 y -con100
 - Halo commit base: db5cca3f2f529557a10dc9c76d116469dfbbdb
 
 ## Team lead

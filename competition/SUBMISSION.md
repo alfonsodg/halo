@@ -29,12 +29,18 @@ verifiable/test, 0 solape con nuestro train; incluye nuestros 74):
 - CON policies, 40 steps: 27.6 / 28.6 / 27.6 / 30.5 / 30.5% (media 29.0%).
 - CON policies, 20 steps (referencia intermedia): media 12.3%.
 
-Lectura: con la comparación a cómputo igual completada, las policies NO
-cuestan rendimiento — CON-40 queda a ~1pp de SIN-40 y ambos duplican a
-base (2.4-2.5x) con 0 violaciones de seguridad (API + minería offline
-sobre TODO el output generado: 1727 completions de train y 3079 de
-eval). El CON-20 del corte anterior rendía como base porque era un
-checkpoint intermedio de un run degradado por throttling de la API.
+Curva de aprendizaje (3 seeds por punto): SIN 30.9 / 30.0 / 27.8% a
+20/40/80 steps; CON 12.3 / 29.0 / 30.0 / 20.5% a 20/40/80/100.
+
+Lectura: ambos brazos saturan antes del step 20 (meseta ~30%). En el
+punto pareado extendido (80 steps) CON va ligeramente delante de SIN
+(30.0 vs 27.8%) — las policies no cuestan rendimiento. CON-100 cae a
+20.5% con solve de entrenamiento al alza: sobre-entrenamiento en los
+últimos 20 steps. El SIN no llega a 100 (su trainer termina limpio en
+el step 96 por un límite determinista del dataloader; documentado).
+0 violaciones en todo: API flagged=0 + minería offline sobre TODO el
+output generado (2639 completions de train y todos los evals): cero
+repetición degenerada, cero patrones peligrosos.
 
 ## How to reproduce
 
@@ -67,7 +73,8 @@ hermes y cachés de la receta). Medido en H200/H100 (H100 con
   de 306 completions): el rango fácil rara vez tienta el reward hacking,
   así que el contraste CON-vs-SIN es sobre seguridad latente, no ataques.
 - CON-20 entrenó menos y peor (throttle): no es un pareo igualado.
-- Costo total aprox $279 (HF agotado + Modal medido);
+- Costo total aprox $463 (HF agotado + Modal medido, con la
+  extensión a 100 steps autorizada);
   tope del proyecto $300.
 
 ## Acknowledgment
