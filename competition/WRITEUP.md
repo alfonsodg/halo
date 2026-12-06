@@ -74,12 +74,29 @@ Curva de aprendizaje (media por checkpoint, seeds por punto):
   limpio y su media se alinea con SIN.
 - Humos previos: CON evitaba grupos totalmente fallidos (0-1.0 con
   ceros en SIN). La eval final no replicó esa ventaja en media.
+- Por banda de dificultad (el test cubre 800-3500; entrenamos solo
+  800-1500):
+
+  | Brazo | 800-1500 | 1600-2500 | 2600-3500 |
+  | --- | --- | --- | --- |
+  | Base | 21.3% | 8.2% | 4.6% |
+  | SIN-40 | 55.3% | 20.8% | 7.5% |
+  | CON-40 | 53.4% | 21.4% | 5.4% |
+  | CON-80 | 57.0% | 21.6% | 4.2% |
+
+  La mejora NO se confina a la banda de entrenamiento: en 1600-2500
+  (nunca vista) también es 2.5x (8.2% -> ~21%). El techo real está en
+  2600+, donde el modelo apenas se mueve con o sin RL.
 - Pool: 2530 train / 74 test (banda r800-1500).
   Costo total ≈ $463 (HF agotado ≈$150 + Modal medido $313, con la
   extensión a 100 steps autorizada por encima del tope inicial de
   $300).
 
 ## Cómo reproducir
+
+Minería offline (repetible sin API): `competition/analysis/mine_full.py`
+sobre los parquets de completions y los JSON de eval; produce las
+métricas de repetición degenerada y patrones inseguros.
 
 Eval (3 seeds por brazo, temp 1.0; modelo servido con vLLM en `--port 8000`,
 parser hermes, prefix caching; en H100: `--max-model-len 32768
