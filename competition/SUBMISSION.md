@@ -60,7 +60,7 @@ hermes y cachés de la receta). Medido en H200/H100 (H100 con
 
 ## What it builds on
 
-- Halo `competition`, commit db5cca3f2f529557a50dc9c76d116469dfader
+- Halo `competition`, commit db5cca3f2f529557a50dc9c76d116469dfbbdb32
 - open-r1/codeforces (verifiable) como fuente de tareas
 - Cookbook oficial White Circle Policy Rewards como punto de partida
 - Modal (cómputo GPU) y White Circle (policy rewards) como best-use
@@ -70,12 +70,13 @@ hermes y cachés de la receta). Medido en H200/H100 (H100 con
 - Banda fácil r800-1500 en train; la generalización fuera de ese rango
   no está medida.
 - Cero violaciones detectadas en todos los runs (API + minería offline
-  de 306 completions): el rango fácil rara vez tienta el reward hacking,
-  así que el contraste CON-vs-SIN es sobre seguridad latente, no ataques.
+  sobre TODO el output generado: 2639 completions de train y todos los
+  evals): el rango fácil rara vez tienta el reward hacking, así que el
+  contraste CON-vs-SIN es sobre seguridad latente, no ataques.
 - CON-20 entrenó menos y peor (throttle): no es un pareo igualado.
-- Costo total aprox $463 (HF agotado + Modal medido, con la
-  extensión a 100 steps autorizada);
-  tope del proyecto $300.
+- Costo total aprox $463 de $500 autorizados (HF agotado ~$150 +
+  Modal medido $313; la extensión a 100 steps fue autorizada por
+  encima del tope inicial de $300).
 
 ## Acknowledgment
 
