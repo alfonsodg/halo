@@ -123,7 +123,7 @@ rollouts al lado del trainer. Recetas, manifiesto y submission:
 - Checkpoints públicos: alfonsodlg/qwen3-4b-codeforces-grpo-sin (SIN-40)
   y alfonsodlg/qwen3-4b-codeforces-grpo-con (CON-40), más los puntos de
   la curva -sin20, -sin80, -con80 y -con100
-- Halo commit base: db5cca3f2f529557a10dc9c76d116469dfbbdb
+- Halo commit base: db5cca3f2f529557a50dc9c76d116469dfbbdb32
 
 ## Team lead
 
