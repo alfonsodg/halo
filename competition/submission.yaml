@@ -122,7 +122,7 @@ finetune:
 partner:
   used: "White Circle ($500 credits, ~$8 used): 20 policies (15 security, 4 quality, 1 repetition) as GRPO reward terms for the CON arm; the events-based rate limit (10 events/s) was hit and root-caused, protocol fix (10-event paced batches) shipped in the fork. Modal ($313 measured): all GPU compute — vLLM rollout servers plus GRPO trainers on H200/H100 in one 2-GPU container, plus CPU jobs for policy setup and pool build."          # which partner platforms you used, and for what
   url: "https://huggingface.co/spaces/alfonsodlg/halo-writeup-space"           # where to look at what you built, for example a demo
-  video: ""
+  video: "https://huggingface.co/spaces/alfonsodlg/halo-writeup-space/resolve/main/demo.mp4"
 
 # ------------------------------------------------------------------------------------------------------------
 # 7. Which submission is judged, and the rest                                                   (every track)
