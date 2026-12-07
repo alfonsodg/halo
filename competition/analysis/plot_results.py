@@ -68,16 +68,16 @@ def plot_curve(out: Path) -> None:
     ax.set_xlabel("GRPO steps", fontsize=15)
     ax.set_ylabel("solve rate (%)", fontsize=15)
     ax.set_ylim(8, 40)
-    ax.set_title("Codeforces solve rate: 12.1% -> 30.0% (2.5x), zero policy violations",
-                 fontsize=19, fontweight="bold", pad=14)
-    ax.text(0.5, 1.02, "Qwen3-4B multi-turn agent, online GRPO, success@1, n=203 gradable test problems",
-            transform=ax.transAxes, ha="center", fontsize=13, color=GRAY)
+    fig.suptitle("Codeforces solve rate: 12.1% → 30.0% (2.5×), zero policy violations",
+                 fontsize=19, fontweight="bold", y=0.965)
+    ax.set_title("Qwen3-4B multi-turn agent, online GRPO, success@1, n=203 gradable test problems",
+                 fontsize=13, color=GRAY, pad=12)
     ax.legend(fontsize=13, loc="upper left", frameon=False)
     fig.text(0.5, 0.03,
              "0 policy violations in all runs: API verdicts (security/quality/repetition) + offline mining "
              "of every saved completion (2,639 train + all evals)",
              ha="center", fontsize=11.5, color="#111")
-    fig.subplots_adjust(top=0.86, bottom=0.14, left=0.07, right=0.97)
+    fig.subplots_adjust(top=0.84, bottom=0.14, left=0.07, right=0.97)
     fig.savefig(out / "curve.png", dpi=125)
     plt.close(fig)
 
@@ -104,13 +104,12 @@ def plot_bands(out: Path) -> None:
     ax.set_xticklabels(BANDS, fontsize=14)
     ax.set_ylabel("solve rate (%)", fontsize=15)
     ax.set_ylim(0, 66)
-    ax.set_title("The gains transfer one band above the training range",
-                 fontsize=19, fontweight="bold", pad=14)
-    ax.text(0.5, 1.02,
-            "trained only on r800-1500; the never-trained 1600-2500 band gains 2.5x too (8.2% -> ~21%)",
-            transform=ax.transAxes, ha="center", fontsize=13, color=GRAY)
+    fig.suptitle("The gains transfer one band above the training range",
+                 fontsize=19, fontweight="bold", y=0.965)
+    ax.set_title("trained only on r800-1500; the never-trained 1600-2500 band gains 2.5× too (8.2% → ~21%)",
+                 fontsize=13, color=GRAY, pad=12)
     ax.legend(fontsize=13, loc="upper right", frameon=False)
-    fig.subplots_adjust(top=0.86, bottom=0.09, left=0.07, right=0.97)
+    fig.subplots_adjust(top=0.84, bottom=0.09, left=0.07, right=0.97)
     fig.savefig(out / "bands.png", dpi=125)
     plt.close(fig)
 
